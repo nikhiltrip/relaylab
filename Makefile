@@ -15,3 +15,15 @@ test-integration:
 	sh scripts/check-health.sh
 
 verify: test test-integration
+
+# Gitleaks v8.24.3. Limit scanner access to this checkout and disable networking.
+GITLEAKS = docker run --rm --network none -v "$(CURDIR):/repo:ro" -w /repo \
+	-e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+	zricethezav/gitleaks@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055
+
+.PHONY: scan-staged scan-history
+scan-staged:
+	@$(GITLEAKS) git --redact --staged .
+
+scan-history:
+	@$(GITLEAKS) git --redact --log-opts=--all .

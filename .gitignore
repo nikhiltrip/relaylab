@@ -1,7 +1,49 @@
+# Local configuration and credentials
 .env
 .env.*
 !.env.example
-.DS_Store
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.kubeconfig
+id_rsa*
+id_ed25519*
+**/.config/gcloud/
+**/.kube/
+secrets/
+credentials*.json
+*service-account*.json
+*service_account*.json
+application_default_credentials.json
+*firebase-adminsdk*.json
+
+# Infrastructure state and local database exports
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+*.tfplan
+pgdata/
+*.dump
+*.sql.gz
+*.backup
+compose.override.y*ml
+
+# Go builds, test artifacts and profiles
 /bin/
-/coverage.out
+/coverage/
+coverage.out
 *.test
+*.prof
+*.pprof
+*.log
+*.tmp
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

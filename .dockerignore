@@ -1,5 +1,12 @@
-*
+**
 !go.mod
 !go.sum
 !cmd/
+!cmd/**/*.go
 !internal/
+!internal/**/*.go
+**/.env*
+**/secrets/
+**/*.key
+**/*.pem
+**/*.json
