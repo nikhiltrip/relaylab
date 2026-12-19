@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: relaylab
+      POSTGRES_PASSWORD: local-demo
+      POSTGRES_DB: relaylab
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "relaylab", "-d", "relaylab"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://relaylab:local-demo@db:5432/relaylab?sslmode=disable&pool_max_conns=5&connect_timeout=2
+    ports:
+      - "127.0.0.1:${RELAYLAB_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
