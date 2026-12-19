@@ -1,7 +1,9 @@
 .PHONY: dev down test test-integration verify
 
 dev:
-	docker compose up --build -d --wait
+	docker compose up -d --wait db
+	sh scripts/migrate-local.sh
+	docker compose up --build -d --wait api
 	curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:$${RELAYLAB_PORT:-8080}/readyz
 
 down:
@@ -9,10 +11,10 @@ down:
 
 test:
 	docker build --target build -t relaylab-checks .
-	docker run --rm relaylab-checks sh -ec 'test -z "$$(gofmt -l cmd internal)" && go vet ./... && go test -race -v ./...'
+	docker run --rm relaylab-checks sh -ec 'files=$$(gofmt -l cmd internal); if [ -n "$$files" ]; then echo "Format: $$files"; exit 1; fi; go vet ./...; go test -race -v ./...'
 
 test-integration:
-	sh scripts/check-health.sh
+	sh scripts/check-integration.sh
 
 verify: test test-integration
 

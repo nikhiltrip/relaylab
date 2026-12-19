@@ -52,7 +52,7 @@ PostgreSQL may take a moment to start. Retry the request once it is ready. The A
 ### 1. Start at the two routes in [health.go](../internal/httpapi/health.go)
 
 - A **package** groups Go files that work together. The folder under `internal/` is private to this module's directory tree. A capitalized name like `New` is visible to other packages allowed to import it.
-- `New(ping func(context.Context) error) http.Handler` takes a function as an argument and returns a handler. The function accepts one context and returns either `nil` for success or an error. In production the argument is the database pool's Ping method. A test can pass a tiny function that always fails.
+- `New(ping func(context.Context) error) *http.ServeMux` takes a function as an argument and returns a handler. The function accepts one context and returns either `nil` for success or an error. In production the argument is the database pool's Ping method. A test can pass a tiny function that always fails.
 - `mux := http.NewServeMux()` creates a router. The `:=` operator declares a local variable and lets Go infer its type. The router looks up the handler using the request's method and path.
 - `w http.ResponseWriter` is where you write the reply. `r *http.Request` is a pointer to the incoming request. The short functions passed to HandleFunc run when a matching request arrives. They can still use the outer function's ping argument. This is a closure.
 - `context.WithTimeout(r.Context(), time.Second)` gives the database check a time limit and also respects the caller disconnecting. It returns two values, the new context and a cleanup function. `defer cancel()` runs cleanup when the handler returns, including an early return.

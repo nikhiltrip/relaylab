@@ -9,7 +9,7 @@ import (
 )
 
 // New accepts a function so a test can simulate an outage without a database.
-func New(ping func(context.Context) error) http.Handler {
+func New(ping func(context.Context) error) *http.ServeMux {
 	mux := http.NewServeMux()
 
 	// A database outage should not cause a healthy process to restart.

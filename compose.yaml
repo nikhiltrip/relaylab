@@ -6,6 +6,7 @@ services:
       POSTGRES_PASSWORD: local-demo
       POSTGRES_DB: relaylab
     volumes:
+      - ./migrations:/migrations:ro
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "relaylab", "-d", "relaylab"]

@@ -12,6 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/nikhiltrip/relaylab/internal/httpapi"
+	"github.com/nikhiltrip/relaylab/internal/postgres"
 )
 
 func main() {
@@ -37,11 +38,14 @@ func run() error {
 	}
 	defer pool.Close()
 
+	mux := httpapi.New(pool.Ping)
+	httpapi.RegisterDeliveries(mux, postgres.Store{Pool: pool})
 	server := &http.Server{
 		Addr:              ":8080",
-		Handler:           httpapi.New(pool.Ping),
+		Handler:           mux,
 		ReadHeaderTimeout: 3 * time.Second,
-		WriteTimeout:      5 * time.Second,
+		ReadTimeout:       5 * time.Second,
+		WriteTimeout:      10 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
 

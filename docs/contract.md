@@ -1,10 +1,10 @@
-# Proposed delivery contract
+# Delivery contract
 
 ## Milestone 0
 
 A tenant is one client application. Each tenant has registered destinations. Clients supply a destination ID so a request cannot turn the service into a proxy to an arbitrary URL. The first demo runs locally. A tenant ID in a path does not authenticate anyone.
 
-A client submits a notification with a key it can reuse if it loses the response.
+A client submits a JSON object up to 64 KiB with one Idempotency-Key header (1–128 bytes). The payload must be an object. Reuse the key if the response is lost.
 
 ```http
 POST /v1/tenants/{tenant_id}/deliveries
@@ -23,7 +23,7 @@ Content-Type: application/json
 
 Use the tenant and key together as a unique database constraint. Compare payloads as PostgreSQL JSONB. Keep keys for the life of the delivery in this version. Scope status reads at `GET /v1/tenants/{tenant_id}/deliveries/{id}` by both IDs. Test that a second tenant cannot read the first tenant's records or reference its destinations.
 
-## Milestone 1
+## Milestone 1 (planned)
 
 A worker claims a queued row for a limited time, commits the claim, then sends the HTTP request. Holding database locks while waiting for a remote server would tie up connections and block other workers. An expiring claim lets another worker take over after a crash. A version check prevents an old worker from overwriting a newer result.
 
